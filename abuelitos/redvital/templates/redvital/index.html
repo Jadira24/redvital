@@ -1,0 +1,206 @@
+{% extends 'redvital/base.html' %}
+
+{% block title %}Red Vital - Generación Platinum | Tu bienestar, nuestra prioridad{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-3 fw-bold mb-4">
+            Bienvenido a Red Vital
+        </h1>
+        <p class="lead mb-5" style="font-size: 24px;">
+            Una comunidad integral de bienestar, seguridad y acompañamiento para adultos mayores
+        </p>
+        {% if not user.is_authenticated %}
+            <div>
+                <a href="{% url 'redvital:registro' %}" class="btn btn-light btn-lg me-3">
+                    <i class="fas fa-user-plus"></i> Únete ahora
+                </a>
+                <a href="{% url 'redvital:login' %}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-sign-in-alt"></i> Iniciar sesión
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Servicios Principales -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Nuestros Servicios</h2>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card h-100 text-center p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-hands-helping fa-4x" style="color: var(--primary-color);"></i>
+                    </div>
+                    <h4 class="card-title">Atención Médica</h4>
+                    <p class="card-text">Orientación médica y evaluaciones preventivas mensuales</p>
+                    <p class="fw-bold text-success" style="font-size: 20px;">Desde S/80</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 text-center p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-car fa-4x" style="color: var(--accent-color);"></i>
+                    </div>
+                    <h4 class="card-title">Transporte Asistido</h4>
+                    <p class="card-text">Traslados seguros con conductores verificados</p>
+                    <p class="fw-bold" style="color: var(--accent-color); font-size: 20px;">Según distancia</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 text-center p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-users fa-4x" style="color: var(--secondary-color);"></i>
+                    </div>
+                    <h4 class="card-title">Actividades Sociales</h4>
+                    <p class="card-text">Talleres, charlas y eventos para mantenerte activo y conectado</p>
+                    <p class="fw-bold" style="color: var(--secondary-color); font-size: 20px;">Con membresía</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Membresías -->
+<section class="py-5" style="background-color: var(--bg-light);">
+    <div class="container">
+        <h2 class="text-center mb-5">Nuestras Membresías</h2>
+        <div class="row g-4 justify-content-center">
+            {% for membresia in membresias %}
+            <div class="col-md-5">
+                <div class="card h-100">
+                    <div class="card-body p-5">
+                        <div class="text-center mb-4">
+                            <i class="fas fa-crown fa-3x mb-3" style="color: var(--primary-color);"></i>
+                            <h3 class="card-title">{{ membresia.nombre }}</h3>
+                            <h2 class="text-primary fw-bold">S/{{ membresia.precio_mensual }}</h2>
+                            <p class="text-muted">por mes</p>
+                        </div>
+                        <p class="card-text mb-4">{{ membresia.descripcion }}</p>
+                        <div class="mb-4">
+                            <h5 class="mb-3">Beneficios incluidos:</h5>
+                            <ul class="list-unstyled">
+                                {% for beneficio in membresia.beneficios %}
+                                <li class="mb-2">
+                                    <i class="fas fa-check-circle text-success me-2"></i>
+                                    {{ beneficio }}
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        <div class="text-center">
+                            {% if user.is_authenticated %}
+                                <a href="{% url 'redvital:suscribir_membresia' membresia.id %}" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-shopping-cart"></i> Suscribirse
+                                </a>
+                            {% else %}
+                                <a href="{% url 'redvital:registro' %}" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-user-plus"></i> Registrarse para suscribirse
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Próximas Actividades -->
+{% if actividades_proximas %}
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Próximas Actividades</h2>
+        <div class="row g-4">
+            {% for actividad in actividades_proximas %}
+            <div class="col-md-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <span class="badge bg-primary mb-2">{{ actividad.get_tipo_display }}</span>
+                        <h4 class="card-title">{{ actividad.nombre }}</h4>
+                        <p class="card-text">{{ actividad.descripcion|truncatewords:20 }}</p>
+                        <div class="mb-2">
+                            <i class="fas fa-calendar text-primary me-2"></i>
+                            <small>{{ actividad.fecha_hora|date:"d/m/Y H:i" }}</small>
+                        </div>
+                        <div class="mb-2">
+                            <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                            <small>{{ actividad.ubicacion|truncatewords:5 }}</small>
+                        </div>
+                        <div class="mb-3">
+                            <i class="fas fa-users text-primary me-2"></i>
+                            <small>{{ actividad.cupos_disponibles }} cupos disponibles</small>
+                        </div>
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'redvital:inscribir_actividad' actividad.id %}" class="btn btn-outline-primary">
+                                <i class="fas fa-calendar-check"></i> Inscribirse
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Por qué elegirnos -->
+<section class="py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+    <div class="container">
+        <h2 class="text-center mb-5 text-white">¿Por qué elegir Red Vital?</h2>
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-shield-alt fa-4x"></i>
+                </div>
+                <h4>Seguridad y Confianza</h4>
+                <p style="font-size: 18px;">Todos nuestros profesionales están verificados y certificados</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-heart fa-4x"></i>
+                </div>
+                <h4>Acompañamiento Integral</h4>
+                <p style="font-size: 18px;">Cuidamos tu bienestar físico, emocional y social</p>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="mb-3">
+                    <i class="fas fa-mobile-alt fa-4x"></i>
+                </div>
+                <h4>Tecnología Sencilla</h4>
+                <p style="font-size: 18px;">Plataforma diseñada para ser fácil y accesible</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Llamado a la acción -->
+{% if not user.is_authenticated %}
+<section class="py-5 text-center">
+    <div class="container">
+        <h2 class="mb-4">¿Listo para comenzar?</h2>
+        <p class="lead mb-4" style="font-size: 22px;">
+            Únete a nuestra comunidad y mejora tu calidad de vida hoy mismo
+        </p>
+        <a href="{% url 'redvital:registro' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-user-plus"></i> Crear mi cuenta gratis
+        </a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}="card-title">Asistencia a Domicilio</h4>
+                    <p class="card-text">Cuidadores capacitados para apoyo en tareas cotidianas y acompañamiento</p>
+                    <p class="fw-bold text-primary" style="font-size: 20px;">Desde S/30/hora</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card h-100 text-center p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-stethoscope fa-4x" style="color: var(--success-color);"></i>
+                    </div>
+                    <h4 class

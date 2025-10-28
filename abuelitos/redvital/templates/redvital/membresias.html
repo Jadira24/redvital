@@ -1,0 +1,243 @@
+{% extends 'redvital/base.html' %}
+
+{% block title %}Membresías - Red Vital{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 mb-3">
+            <i class="fas fa-crown text-primary"></i>
+            Nuestras Membresías
+        </h1>
+        <p class="lead" style="font-size: 22px;">
+            Elige el plan que mejor se adapte a tus necesidades
+        </p>
+    </div>
+
+    {% if suscripcion_actual %}
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <div class="alert alert-success d-flex align-items-center" role="alert">
+                <i class="fas fa-check-circle fa-2x me-3"></i>
+                <div>
+                    <h4 class="alert-heading mb-1">Membresía Activa</h4>
+                    <p class="mb-0" style="font-size: 18px;">
+                        Actualmente tienes activa: <strong>{{ suscripcion_actual.membresia.nombre }}</strong>
+                        <br>
+                        <small>Vence el {{ suscripcion_actual.fecha_vencimiento|date:"d/m/Y" }}</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row g-4 justify-content-center">
+        {% for membresia in membresias %}
+        <div class="col-md-6 col-lg-5">
+            <div class="card h-100 {% if suscripcion_actual and suscripcion_actual.membresia.id == membresia.id %}border-primary border-3{% else %}shadow-lg{% endif %}">
+                {% if suscripcion_actual and suscripcion_actual.membresia.id == membresia.id %}
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h4 class="mb-0">
+                        <i class="fas fa-star"></i>
+                        TU PLAN ACTUAL
+                    </h4>
+                </div>
+                {% endif %}
+                
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        {% if membresia.tipo == 'esencial' %}
+                            <i class="fas fa-home fa-4x mb-3" style="color: var(--primary-color);"></i>
+                        {% else %}
+                            <i class="fas fa-users fa-4x mb-3" style="color: var(--secondary-color);"></i>
+                        {% endif %}
+                        
+                        <h2 class="card-title mb-3">{{ membresia.nombre }}</h2>
+                        
+                        <div class="mb-3">
+                            <span class="display-4 fw-bold text-primary">S/{{ membresia.precio_mensual }}</span>
+                            <span class="text-muted" style="font-size: 20px;">/mes</span>
+                        </div>
+                        
+                        <p class="text-muted" style="font-size: 18px;">
+                            {{ membresia.descripcion }}
+                        </p>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h5 class="mb-4">
+                        <i class="fas fa-check-circle text-success me-2"></i>
+                        Beneficios incluidos:
+                    </h5>
+                    
+                    <ul class="list-unstyled mb-4">
+                        {% for beneficio in membresia.beneficios %}
+                        <li class="mb-3" style="font-size: 18px;">
+                            <i class="fas fa-check text-success me-3"></i>
+                            {{ beneficio }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="d-grid gap-2 mt-4">
+                        {% if suscripcion_actual and suscripcion_actual.membresia.id == membresia.id %}
+                            <button class="btn btn-outline-secondary btn-lg" disabled>
+                                <i class="fas fa-check-circle me-2"></i>
+                                Plan Activo
+                            </button>
+                        {% elif suscripcion_actual %}
+                            <button class="btn btn-outline-primary btn-lg" disabled>
+                                <i class="fas fa-info-circle me-2"></i>
+                                Ya tienes una membresía
+                            </button>
+                            <small class="text-center text-muted">
+                                Cancela tu plan actual para cambiar
+                            </small>
+                        {% else %}
+                            <a href="{% url 'redvital:suscribir_membresia' membresia.id %}" 
+                               class="btn btn-primary btn-lg">
+                                <i class="fas fa-shopping-cart me-2"></i>
+                                Suscribirse Ahora
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Comparación de planes -->
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body p-5">
+                    <h3 class="text-center mb-4">
+                        <i class="fas fa-balance-scale me-2"></i>
+                        Comparación de Planes
+                    </h3>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover" style="font-size: 18px;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 50%;">Característica</th>
+                                    <th class="text-center">Esencial Senior</th>
+                                    <th class="text-center">Conecta+</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Orientación médica</strong></td>
+                                    <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                                    <td class="text-center"><i class="fas fa-times text-muted"></i></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Evaluaciones preventivas</strong></td>
+                                    <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                                    <td class="text-center"><i class="fas fa-times text-muted"></i></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Descuentos en servicios</strong></td>
+                                    <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                                    <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Soporte 24/7</strong></td>
+                                    <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                                    <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Actividades sociales</strong></td>
+                                    <td class="text-center"><i class="fas fa-times text-muted"></i></td>
+                                    <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Talleres y charlas</strong></td>
+                                    <td class="text-center"><i class="fas fa-times text-muted"></i></td>
+                                    <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Encuentros mensuales</strong></td>
+                                    <td class="text-center"><i class="fas fa-times text-muted"></i></td>
+                                    <td class="text-center"><i class="fas fa-check text-success fa-lg"></i></td>
+                                </tr>
+                                <tr class="table-light">
+                                    <td><strong>Precio mensual</strong></td>
+                                    <td class="text-center"><strong class="text-primary">S/130</strong></td>
+                                    <td class="text-center"><strong class="text-primary">S/150</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FAQs -->
+    <div class="row mt-5">
+        <div class="col-md-12">
+            <h3 class="text-center mb-4">Preguntas Frecuentes</h3>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-question-circle text-primary me-2"></i>
+                        ¿Puedo cancelar en cualquier momento?
+                    </h5>
+                    <p class="card-text">
+                        Sí, puedes cancelar tu membresía en cualquier momento sin penalizaciones. 
+                        Tu acceso continuará hasta el final del período pagado.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-question-circle text-primary me-2"></i>
+                        ¿Puedo cambiar de plan?
+                    </h5>
+                    <p class="card-text">
+                        Sí, puedes actualizar o cambiar tu plan en cualquier momento. 
+                        La diferencia se prorrateará automáticamente.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-question-circle text-primary me-2"></i>
+                        ¿Qué métodos de pago aceptan?
+                    </h5>
+                    <p class="card-text">
+                        Aceptamos tarjetas de crédito, débito y transferencias bancarias. 
+                        Todos los pagos se procesan de forma segura.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-question-circle text-primary me-2"></i>
+                        ¿Hay período de prueba?
+                    </h5>
+                    <p class="card-text">
+                        Ofrecemos una garantía de satisfacción de 7 días. 
+                        Si no estás satisfecho, te devolvemos tu dinero.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

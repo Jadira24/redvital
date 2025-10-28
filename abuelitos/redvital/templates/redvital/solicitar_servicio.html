@@ -1,0 +1,168 @@
+{% extends 'redvital/base.html' %}
+
+{% block title %}Solicitar Servicio de Asistencia - Red Vital{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white p-4">
+                    <h2 class="mb-0">
+                        <i class="fas fa-hands-helping me-3"></i>
+                        Solicitar Servicio de Asistencia a Domicilio
+                    </h2>
+                </div>
+                
+                <div class="card-body p-5">
+                    <div class="alert alert-info mb-4">
+                        <h5 class="alert-heading">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Información del Servicio
+                        </h5>
+                        <p class="mb-2" style="font-size: 18px;">
+                            <strong>Costo:</strong> S/30 por hora
+                        </p>
+                        <p class="mb-0" style="font-size: 16px;">
+                            Nuestros cuidadores capacitados te brindarán apoyo en tareas cotidianas, 
+                            recordatorios de medicación, acompañamiento y asistencia personal.
+                        </p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="{{ form.fecha_servicio.id_for_label }}" class="form-label">
+                                <i class="fas fa-calendar text-primary me-2"></i>
+                                {{ form.fecha_servicio.label }}
+                            </label>
+                            {{ form.fecha_servicio }}
+                            {% if form.fecha_servicio.errors %}
+                                <div class="text-danger mt-2">{{ form.fecha_servicio.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Selecciona la fecha y hora en que necesitas el servicio
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.duracion_horas.id_for_label }}" class="form-label">
+                                <i class="fas fa-clock text-primary me-2"></i>
+                                {{ form.duracion_horas.label }}
+                            </label>
+                            {{ form.duracion_horas }}
+                            {% if form.duracion_horas.errors %}
+                                <div class="text-danger mt-2">{{ form.duracion_horas.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Mínimo 1 hora
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.direccion_servicio.id_for_label }}" class="form-label">
+                                <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                                {{ form.direccion_servicio.label }}
+                            </label>
+                            {{ form.direccion_servicio }}
+                            {% if form.direccion_servicio.errors %}
+                                <div class="text-danger mt-2">{{ form.direccion_servicio.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Dirección completa donde se realizará el servicio
+                            </small>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.descripcion.id_for_label }}" class="form-label">
+                                <i class="fas fa-file-alt text-primary me-2"></i>
+                                {{ form.descripcion.label }}
+                            </label>
+                            {{ form.descripcion }}
+                            {% if form.descripcion.errors %}
+                                <div class="text-danger mt-2">{{ form.descripcion.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Describe el tipo de asistencia que necesitas (ej: ayuda con medicación, acompañamiento, etc.)
+                            </small>
+                        </div>
+
+                        <!-- Calculadora de costo estimado -->
+                        <div class="card bg-light mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-calculator text-primary me-2"></i>
+                                    Costo Estimado
+                                </h5>
+                                <p class="mb-2" style="font-size: 18px;">
+                                    Costo por hora: <strong>S/30</strong>
+                                </p>
+                                <p class="mb-0" style="font-size: 22px;">
+                                    <strong>Total estimado:</strong> 
+                                    <span class="text-primary" id="costoTotal">S/30</span>
+                                </p>
+                                <small class="text-muted">
+                                    El costo final se calculará según las horas solicitadas
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="mb-4 form-check">
+                            <input type="checkbox" class="form-check-input" id="acepto_terminos" required>
+                            <label class="form-check-label" for="acepto_terminos">
+                                Acepto que un cuidador verificado será asignado a mi solicitud y 
+                                me contactará para confirmar los detalles del servicio.
+                            </label>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                Solicitar Servicio
+                            </button>
+                            <a href="{% url 'redvital:dashboard' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Información adicional -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="mb-3">
+                        <i class="fas fa-info-circle text-info me-2"></i>
+                        ¿Cómo funciona?
+                    </h5>
+                    <ol style="font-size: 18px;">
+                        <li class="mb-2">Completa el formulario con los detalles de tu solicitud</li>
+                        <li class="mb-2">Un cuidador verificado será asignado automáticamente</li>
+                        <li class="mb-2">Te contactaremos para confirmar los detalles</li>
+                        <li class="mb-2">El cuidador llegará a la hora programada</li>
+                        <li class="mb-2">Al finalizar, podrás calificar el servicio recibido</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const duracionInput = document.querySelector('input[name="duracion_horas"]');
+    const costoTotalSpan = document.getElementById('costoTotal');
+    const costoPorHora = 30;
+    
+    if (duracionInput && costoTotalSpan) {
+        duracionInput.addEventListener('input', function() {
+            const horas = parseInt(this.value) || 1;
+            const total = horas * costoPorHora;
+            costoTotalSpan.textContent = `S/${total}`;
+        });
+    }
+});
+</script>
+{% endblock %}
